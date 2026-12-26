@@ -1,6 +1,6 @@
 # Swisher's supercongruence (H.3) for primes p ≡ 1 (mod 4)
 
-Lean 4 proof by Matthew Fong (Tonbridge School, Tonbridge, UK), December 2026.
+Note: [PDF](paper/Fong-Swisher-H3.pdf), [LaTeX source](paper/Fong-Swisher-H3.tex). Lean 4 proof by Matthew Fong (Tonbridge School, Tonbridge, UK), December 2026. No human referee has checked the result.
 
 **Source.** H. Swisher, *On the supercongruence conjectures of van Hamme*, Res. Math. Sci. 2 (2015), conjecture (H.3), first branch; as stated in V. J. W. Guo, *Dwork-type q-congruences through the q-Lucas theorem*, [arXiv:2310.15207](https://arxiv.org/abs/2310.15207), (1.5).
 

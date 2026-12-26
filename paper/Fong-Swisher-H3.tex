@@ -1,0 +1,260 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amssymb,mathtools,booktabs,enumitem}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Gp}{\Gamma_p}
+\hypersetup{pdftitle={Swisher's supercongruence (H.3) for primes congruent to 1 modulo 4},pdfauthor={Yik Chun (Matthew) Fong}}
+
+\title[Swisher's (H.3) for $p\equiv1\bmod4$]{Swisher's supercongruence (H.3)\\ for primes congruent to $1$ modulo $4$}
+\author{Yik Chun (Matthew) Fong}
+\address{Tonbridge School, Tonbridge, United Kingdom}
+\date{27 December 2026}
+\subjclass[2020]{11A07, 11B65, 11S80, 33C20}
+\keywords{supercongruence, Dwork-type congruence, $p$-adic Gamma function, Swisher's conjectures, formal proof}
+
+\begin{document}
+\begin{abstract}
+Let $p\equiv1\pmod4$ be a prime and $S_r=\sum_{k=0}^{(p^r-1)/2}(\frac12)_k^3/k!^3$. Swisher conjectured in 2015 that
+$S_r\equiv-\Gp(\frac14)^4S_{r-1}\pmod{p^{3r}}$ for every $r\ge1$. The case $r=1$ follows from
+work of Long and Ramakrishna, and the best general result, due to Guo, holds modulo $p^{r+1}$. We prove the conjecture for every $r$. The proof
+interpolates the truncated sum at odd squares, evaluates it there by an exact terminating identity, and controls the remaining error through one
+linear coefficient, which a reversal of the summation makes small. The result has been checked in the Lean proof assistant.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Write $A_k=(\frac12)_k/k!=\binom{2k}{k}/4^k$, and let $\Gp$ be Morita's $p$-adic Gamma function. Van Hamme's supercongruence (H.2) states that
+$\sum_{k=0}^{(p-1)/2}A_k^3\equiv-\Gp(\frac14)^4\pmod{p^2}$ for primes $p\equiv1\pmod4$. Long and Ramakrishna \cite[Theorem~3]{LR} proved the stronger form modulo $p^3$. Swisher
+\cite{Sw} proposed a Dwork-type extension to all prime powers, her conjecture (H.3). Its first branch reads as follows.
+
+\begin{theorem}\label{thm:main}
+Let $p$ be a prime with $p\equiv1\pmod4$, and let $r\ge1$. Then
+\[
+\sum_{k=0}^{(p^r-1)/2}A_k^3\equiv-\Gp\bigl(\tfrac14\bigr)^4\sum_{k=0}^{(p^{r-1}-1)/2}A_k^3\pmod{p^{3r}}.
+\]
+\end{theorem}
+
+\subsection*{Prior work} For $r=1$ the right-hand sum is $1$, and the statement follows from \cite[Theorem~3]{LR}, because the terms with
+$\frac{p-1}{2}<k<p$ are divisible by $p^3$. For general $r$, Guo \cite[(1.9)]{Guo23} proved the congruence modulo $p^{r+1}$ by $q$-analogue methods and called this
+the best result so far on (H.3); its published version \cite{Guo23} has the same statement. We found no proof of the conjecture modulo $p^{3r}$ for any
+$r\ge2$. The second branch of (H.3), for $p\equiv3\pmod4$ with modulus $p^{3r-1}$, is not treated here, and neither is Guo's conjecture \cite{Guo23} for the
+longer sums up to $p^r-1$.
+
+\begin{remark}
+The exponent $3r$ is sharp in the cases we computed: the difference of the two sides has $p$-adic valuation exactly $3r$ for
+$(p,r)=(5,1),(13,1),(17,1),(5,2),(13,2),(5,3)$. For $p=7$ the congruence fails already modulo $7$ when $r=1$.
+\end{remark}
+
+\subsection*{Notation} Fix $p$ and $r$ as in \cref{thm:main}; note that $p\ge5$. Put $N=p^r$, $M=p^{r-1}$, $n=(N-1)/2$, $m=(M-1)/2$; both $n$ and $m$ are even.
+Write $g=\Gp$, and
+\[
+B_k(w)=\prod_{i=1}^k\Bigl(1-\frac{w}{(2i-1)^2}\Bigr),\qquad C_k(w)=\prod_{i=1}^k\Bigl(1-\frac{w}{(2i)^2}\Bigr),\qquad F_h(w)=\sum_{k=0}^hA_k^3B_k(w).
+\]
+So $F_h(0)$ is the truncated sum. The strategy is to compare $F_n(p^2z)$ with $G(z)F_m(z)$ for a suitable $p$-adic series $G$ with $G(0)=-g(\frac14)^4$. The
+difference vanishes at the $m$ odd squares $z=t^2$, $t\le M-2$, and also at $z=M^2$. Dividing by the polynomial $B_m(z)$ with those roots leaves a series
+whose linear coefficient governs the value at $z=0$.
+
+\section{An exact evaluation}
+
+\begin{lemma}\label{lem:eval}
+Let $h\ge0$, $L=2h+1$, and $D_L(w)=\sum_{l=0}^hA_l^3B_l(L^2)/C_l(w)$. If $h$ is even, then
+\[
+D_L(w)=A_{h/2}^2\,\frac{\prod_{1\le i\le h,\ i\text{ odd}}\bigl(1-w/(4i^2)\bigr)^2}{\prod_{i=1}^h\bigl(1-w/(4i^2)\bigr)} .
+\]
+If $h$ is odd, then $D_L(0)=0$. In both cases $F_b(L^2)=D_L(0)$ for every $b\ge h$.
+\end{lemma}
+
+\begin{proof}
+Put $x=w/4$. Pairing factors shows that the summand of $D_L$ is
+\[
+T_{h,k}=\frac{(-h)_k(h+1)_k(\frac12)_k}{k!\prod_{i=1}^k(i^2-x)},
+\]
+which vanishes for $k>h$. For $h\ge2$ let $R_k=-2(2h-1)k(k^2-x)/\bigl((h+k)(h+k-1)\bigr)$. Then
+\[
+(h^2-x)T_{h,k}-\bigl((h-1)^2-x\bigr)T_{h-2,k}=R_{k+1}T_{h,k+1}-R_kT_{h,k}\qquad(0\le k\le h);
+\]
+after dividing by $T_{h,k}$ and multiplying by $(h+k)(h+k-1)$ this is the polynomial identity
+\[
+\begin{aligned}
+&(h^2-x)(h+k)(h+k-1)-\bigl((h-1)^2-x\bigr)(h-k)(h-k-1)\\
+&\qquad=2(2h-1)\bigl[(h-k)(k+\tfrac12)(h+k-1)+k(k^2-x)\bigr].
+\end{aligned}
+\]
+Summing over $k$, the boundary terms vanish, so passing from $h-2$ to $h$ multiplies $D$ by $\bigl((h-1)^2-x\bigr)/(h^2-x)$. Starting from the values $1$ at $h=0$
+and $-x/(1-x)$ at $h=1$ gives the formula for even $h$ (the product of the ratios of odd to even squares is $A_{h/2}^2$), and the vanishing at $x=0$ for odd $h$.
+Finally $B_k(L^2)=0$ for $k>h$, since the factor $i=h+1$ vanishes.
+\end{proof}
+
+\section{The $p$-adic Gamma function}
+
+We use three standard facts about $g=\Gp$: its values are units; $g(x+1)/g(x)$ is $-x$ if $x$ is a unit and $-1$ otherwise; and
+$g(x)g(1-x)=(-1)^{a_0(x)}$, where $a_0(x)\in\{1,\dots,p\}$ is congruent to $x$ modulo $p$.
+
+\begin{lemma}\label{lem:morita}
+If $x\equiv y\pmod{p^s}$ with $s\ge1$, then $g(x)\equiv g(y)\pmod{p^s}$.
+\end{lemma}
+
+\begin{proof}
+For a positive integer $j$, $g(j+p^s)/g(j)$ is minus the product of the units in a complete residue system modulo $p^s$, which is $-(-1)=1$ modulo $p^s$ by
+pairing each unit with its inverse. Iterate, and pass to $\Z_p$ by continuity.
+\end{proof}
+
+\begin{lemma}\label{lem:H}
+For each $a\in\Z_p$ there is a power series $H_a(X)\in1+X\Z_p[[X]]$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item $H_a(t^2)=g(a+t)g(a-t)/g(a)^2$ for $t\in p\Z_p$;
+\item $H_{a+b}(X)/H_a(X)=\prod_{0\le j<b,\ a+j\in\Z_p^\times}\bigl(1-X/(a+j)^2\bigr)$ for every integer $b\ge0$;
+\item $H_0=H_{1/2}=1$;
+\item the coefficient of $X^d$ in $H_a(p^2X)$ is divisible by $p^{2d}$, and if $a\equiv a'\pmod{p^s}$ then $H_a(cp^2X)\equiv H_{a'}(cp^2X)\pmod{p^{s+2}}$ coefficientwise, for
+every $c\in\Z_p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For an integer $a\ge0$ take the product in (ii) from $0$; the recurrence for $g$ gives (i). Let $P$ be the product of $1-p^2X/u^2$ over the units $u$ in a block of
+$p^s$ consecutive integers. We claim $P\equiv1\pmod{p^{s+2}}$ coefficientwise. In degree one the coefficient is $-p^2\sum u^{-2}$, and $\sum u^{-2}\equiv\frac14\sum u^{-2}\pmod{p^s}$ by
+permuting the units by multiplication by $2$; as $p>3$, this sum vanishes modulo $p^s$. In degrees $d\ge2$ induct on $s$: for $s=1$ the coefficients are divisible
+by $p^{2d}$, $2d\ge4$. For $s\ge2$ split the block into $p$ sub-blocks of length $p^{s-1}$ with products $P_i$. By induction $P_i-1\equiv0\pmod{p^{s+1}}$, so
+$P-1\equiv\sum_i(P_i-1)\pmod{p^{s+2}}$, and in degree $d\ge2$ the coefficients of $P_i$ and $P_0$ differ by a multiple of $p^{2d+s-1}$, because the corresponding
+inverse squares agree modulo $p^{s-1}$. Hence the degree-$d$ coefficient of $P-1$ is that of $p(P_0-1)$ modulo $p^{s+2}$, which is divisible by $p^{s+2}$.
+
+So the scaled products for integers $a,a'$ with $a\equiv a'\pmod{p^s}$ agree modulo $p^{s+2}$. Taking integers converging to $a\in\Z_p$ defines $H_a$ as a
+coefficientwise limit, with (ii) and (iv), and (i) by continuity. For (iii), reflection gives $g(t)g(-t)=1$ and $g(\frac12+t)g(\frac12-t)=g(\frac12)^2$ for $t\in p\Z_p$, so
+$H_0-1$ and $H_{1/2}-1$ vanish at every $t^2$ with $t\in p\Z_p$. A nonzero series of this kind cannot vanish at $X=p^{2k}$ for all large $k$, since its lowest
+nonzero term dominates; so both are $0$.
+\end{proof}
+
+\section{Interpolation}
+
+Define the series
+\[
+G(z)=-g\bigl(\tfrac14\bigr)^4H_{1/4}\Bigl(\frac{p^2z}{16}\Bigr)^2,\qquad U(z)=\prod_{\substack{1\le i<N,\ i\text{ odd}\\ p\nmid i}}\Bigl(1-\frac{p^2z}{i^2}\Bigr),
+\]
+and $E(z)=F_n(p^2z)-G(z)F_m(z)$. Note that $B_n(p^2z)=U(z)\,B_m(z)$, by separating the odd $i\le N-2$ divisible by $p$.
+
+\begin{lemma}\label{lem:interp}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item $E(t^2)=0$ for every odd $t$ with $1\le t\le M$.
+\item $D_N(p^2z)=G(M^2)\,V(z)\,D_M(z)$, where $V$ has constant term $1$, its degree-$d$ coefficient is divisible by $p^{2d}$, and $V(z)\equiv G(z)/G(0)\pmod{p^{r+2}}$.
+\item $U(z)\equiv1\pmod{p^{r+2}}$ coefficientwise.
+\item $A_n$ and $A_m$ are units and $A_n\equiv A_m\pmod{p^r}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $b=(pt-1)/2\le n$ and $a=(t-1)/2\le m$. By \cref{lem:eval}, $F_n(p^2t^2)=D_{pt}(0)$ and $F_m(t^2)=D_t(0)$. Because $p\equiv1\pmod4$, $b$ and $a$ have the same
+parity. This is where the hypothesis on $p$ enters: if $p\equiv3\pmod4$, already at $t=1$ the upper evaluation vanishes and the lower one equals $1$. If both are
+odd, both sides of (a) vanish. If both are even, separating the factors divisible by $p$ and using reflection gives
+\[
+\Bigl(\frac{A_{b/2}}{A_{a/2}}\Bigr)^2=\Bigl(\frac{g(\frac{1+pt}{4})\,g(1)}{g(\frac12)\,g(\frac{3+pt}{4})}\Bigr)^2=G(t^2),
+\]
+using $g(\frac12)^2=(-1)^{(p+1)/2}=-1$ and \cref{lem:H}(i) with $a=\frac14$.
+
+(b) In the formula of \cref{lem:eval} for $D_N(p^2z)$, the factors indexed by multiples of $p$ give exactly the formula for $D_M(z)$. The others give
+\[
+V(z)=\frac{H_{(N+1)/4}(p^2z/16)^2}{H_{(N+1)/2}(p^2z/4)}
+\]
+by \cref{lem:H}(ii), starting from $H_{1/2}=H_1=1$. Since $\frac{N+1}{4}\equiv\frac14$ and $\frac{N+1}{2}\equiv\frac12\pmod{p^r}$, \cref{lem:H}(iii),(iv) give the congruence.
+
+(c) Similarly $U(z)=H_{N/2}(p^2z/4)$ and $\frac N2\equiv0\pmod{p^r}$.
+
+(d) Separating multiples of $p$ gives $A_b/A_a=g(\frac{pt}{2})g(1)/\bigl(g(\frac12)g(\frac{1+pt}{2})\bigr)$, a unit. With $t=p^{j-1}$, $1\le j\le r$, this shows by induction that each $A_{(p^j-1)/2}$
+is a unit. With $t=M$, \cref{lem:morita} lets us replace $\frac N2$ by $0$ modulo $p^r$, giving $A_n/A_m\equiv g(0)g(1)/(g(\frac12)g(\frac12))=1$.
+\end{proof}
+
+\section{Reversal}
+
+We work with bilateral series $\sum_{j\in\Z}a_jz^j$ over $\Q_p$ with $v_p(a_j)-j\to\infty$ as $|j|\to\infty$. They form a ring under convolution, and in it
+$(1-z/a^2)^{-1}$ equals $-\sum_{j\ge1}a^{2j}z^{-j}$ if $a\in\Z_p$ and $\sum_{j\ge0}a^{-2j}z^j$ if $v_p(a)<0$. The series $G$, $U$, $V$ belong to this ring by
+\cref{lem:H}(iv). Write $[z^d]$ for the coefficient of $z^d$.
+
+\begin{lemma}\label{lem:rev}
+In this ring,
+\[
+[z]\frac{F_n(p^2z)}{B_m(z)}\equiv[z]\,A_n^3U(z)D_N(p^2z),\qquad [z]\frac{G(z)F_m(z)}{B_m(z)}\equiv[z]\,A_m^3G(z)D_M(z)\pmod{p^{r+2}},
+\]
+and for both left-hand quotients the coefficient of $z^d$, $d\ge0$, lies in $p^{2d}\Z_p$.
+\end{lemma}
+
+\begin{proof}
+Since $B_n(p^2z)=U(z)B_m(z)$, reversing the order of summation ($k=n-l$) gives
+\[
+\frac{F_n(p^2z)}{B_m(z)}=A_n^3U(z)\sum_{l=0}^n\Bigl(\prod_{i=1}^l\frac{N-(2i-1)}{N-2i}\Bigr)^3\prod_{i=1}^l\Bigl(1-\frac{p^2z}{(N-2i)^2}\Bigr)^{-1},
+\]
+and similarly for the second quotient with $N,n,p^2z,U$ replaced by $M,m,z,G$. Compare the term of index $l$ with the corresponding term of $A_n^3UD_N(p^2z)$,
+which has scalar $A_l^3B_l(N^2)$ and factors $(1-p^2z/(2i)^2)^{-1}$. For $l\ge1$ let $e=\lfloor\log_p(2l)\rfloor\le r-1$. The two scalars agree modulo $p^{r-e}$ after
+dividing by $A_l^3$, and each pair of inverse factors agrees, coefficientwise, modulo $p^{r-e}$ times the natural power of $p$: factors with $p\nmid i$ contribute
+nonnegative degrees $j$ with coefficients in $p^{2j}\Z_p$, while the $q=\lfloor l/p\rfloor$ factors with $p\mid i$ contribute negative degrees with integral coefficients.
+To reach degree $d\ge0$ the positive degrees must total at least $d+q$, each carrying $p^2$. So the error in the linear coefficient has valuation at least
+\[
+2(1+q)+(r-e)+3v_p(A_l)\ge r+2 .
+\]
+For $e\ge2$, $2l\ge p^e+1$ gives $2q\ge p^{e-1}-1\ge e$; for $e=1$ and $q=0$ we have $l<p\le2l$, so $v_p(A_l)=1$; the remaining cases have $2q\ge e$; and for $l<p$
+no factor with $p\mid i$ occurs, so the bound holds with $e=0$. The same count gives the integrality claim. In the second quotient all $l$ factors are of
+negative type, $e\le r-2$, and the error bound is $2(1+l)+(r-1-e)\ge r+2$ for $l\ge1$; the term $l=0$ agrees exactly.
+\end{proof}
+
+\section{Conclusion of the proof}
+
+\begin{lemma}\label{lem:quot}
+$E(z)=B_m(z)\,Q(z)$ for a series $Q=\sum_{d\ge0}c_dz^d$ with $v_p(c_d)\ge2d$ for all $d$ and $v_p(c_1)\ge r+2$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:interp}(a), $E$ vanishes at the $m$ distinct roots of $B_m$. If $f=\sum_{j\ge0}f_jz^j$ with $v_p(f_j)-j\to\infty$ vanishes at $a\in\Z_p$, then $f=(z-a)h$ with
+$h_k=\sum_{j>k}f_ja^{j-1-k}$, and $h$ has the same property; dividing successively gives $Q$, which equals the difference of the two quotients in \cref{lem:rev}.
+This gives $v_p(c_d)\ge2d$. By \cref{lem:rev,lem:interp}, modulo $p^{r+2}$,
+\[
+c_1\equiv[z]\bigl(A_n^3U(z)G(M^2)V(z)-A_m^3G(z)\bigr)D_M(z).
+\]
+The expansion of $D_M(z)$ has only nonpositive degrees, with integral coefficients, so only the positive degrees of the bracket matter there. Replacing $U$ by $1$ and $V$
+by $G/G(0)$ changes $c_1$ by a multiple of $p^{r+2}$, and turns the bracket into $G(z)\bigl(A_n^3G(M^2)/G(0)-A_m^3\bigr)$. The scalar is divisible by $p^r$, since
+$A_n\equiv A_m$ and $G(M^2)\equiv G(0)\pmod{p^{2r}}$, and each positive degree of $G$ carries at least $p^2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+By \cref{lem:interp}(a) with $t=M$, $E(M^2)=0$, and $M^2$ is not a root of $B_m$, so $Q(M^2)=0$. Since $B_m(0)=1$,
+\[
+E(0)=Q(0)=-\sum_{d\ge1}c_dM^{2d}.
+\]
+The term $d=1$ has valuation at least $(r+2)+2(r-1)=3r$, and the term $d\ge2$ at least $2d+2d(r-1)=2dr\ge3r$. So $E(0)\equiv0\pmod{p^{3r}}$. Finally
+$E(0)=F_n(0)-G(0)F_m(0)=\sum_{k\le n}A_k^3+g(\frac14)^4\sum_{k\le m}A_k^3$.
+\end{proof}
+
+\section{Formal verification and the use of AI}
+
+\Cref{thm:main} is \texttt{P068.main\_theorem} in a Lean~4 file using Mathlib. In the formal statement, $A_k^3$ is $\binom{2k}{k}^3/64^k$ in $\Z/p^{3r}\Z$, and $\Gp(\frac14)$ is
+represented by Morita's finite product
+\[
+(-1)^{n_0}\prod_{\substack{1\le j<n_0\\ p\nmid j}}j
+\]
+at the least positive residue $n_0$ of $\frac14$ modulo $p^{3r}$. By \cref{lem:morita} this agrees with
+$\Gp(\frac14)$ modulo $p^{3r}$, and the file also constructs $\Gp$ on $\Z_p$ and proves this link. The proof depends only on Lean's three standard axioms.
+
+The formal proof follows the argument above, with two changes of detail. Instead of a bilateral series ring it represents the quotient $Q$ by an
+explicit coefficient sequence built from the reversed sums, and identifies it with $E/B_m$ by a polar-part argument. And in \cref{lem:rev} the term $l=0$ of the
+second sum is compared exactly, because the general bound gives only $p^{r+1}$ there. The code is at
+\begin{center}
+\url{https://github.com/matthewfongappdev-lgtm/swisher-h3-supercongruence}
+\end{center}
+
+The result was found by large language models (OpenAI GPT and Anthropic Claude models) working in an automated pipeline that the author designed.
+The models also wrote the Lean code and drafted this note. The author chose the problems and directed the work. No human referee has checked the
+result.
+
+\begin{thebibliography}{9}
+\bibitem{Guo23} V.~J.~W. Guo, \emph{Dwork-type $q$-congruences through the $q$-Lucas theorem}, Rev. R. Acad. Cienc. Exactas F\'is. Nat. Ser. A Mat. RACSAM (2025), \href{https://doi.org/10.1007/s13398-025-01762-9}{doi:10.1007/s13398-025-01762-9}; \href{https://arxiv.org/abs/2310.15207}{arXiv:2310.15207}.
+\bibitem{LR} L.~Long and R.~Ramakrishna, \emph{Some supercongruences occurring in truncated hypergeometric series}, Adv. Math. \textbf{290} (2016), 773--808; \href{https://arxiv.org/abs/1403.5232}{arXiv:1403.5232}.
+\bibitem{Sw} H.~Swisher, \emph{On the supercongruence conjectures of van Hamme}, Res. Math. Sci. \textbf{2} (2015), Art.~18; \href{https://arxiv.org/abs/1504.01028}{arXiv:1504.01028}.
+\end{thebibliography}
+\end{document}
